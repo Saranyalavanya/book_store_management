@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookShelf — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --violet:#7c3aed;--violet2:#a855f7;--pink:#ec4899;--pink2:#f472b6;
+  --teal:#0ea5e9;--teal2:#38bdf8;--amber:#f59e0b;--amber2:#fbbf24;
+  --emerald:#10b981;--emerald2:#34d399;--rose:#f43f5e;
+  --bg:#0f0a1e;--bg2:#1a1035;--bg3:#251848;
+  --text:#f0e8ff;--muted:#9d8dc0;--border:rgba(168,85,247,.25);
+  --card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.03);
+}
+html,body{height:100%;font-family:'Nunito',sans-serif;}
+body{background:var(--bg);display:flex;min-height:100vh;overflow:hidden;}
+
+/* ANIMATED BG */
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:float 8s ease-in-out infinite;}
+.orb1{width:400px;height:400px;background:radial-gradient(circle,rgba(124,58,237,.4),transparent);top:-10%;left:-5%;animation-delay:0s;}
+.orb2{width:350px;height:350px;background:radial-gradient(circle,rgba(236,72,153,.35),transparent);top:30%;right:-5%;animation-delay:-3s;}
+.orb3{width:300px;height:300px;background:radial-gradient(circle,rgba(14,165,233,.3),transparent);bottom:-5%;left:20%;animation-delay:-6s;}
+.orb4{width:250px;height:250px;background:radial-gradient(circle,rgba(245,158,11,.25),transparent);bottom:10%;right:25%;animation-delay:-2s;}
+@keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-30px) scale(1.05);}}
+
+.left-panel{
+  width:55%;background:linear-gradient(135deg,var(--bg2),var(--bg3));
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  position:relative;overflow:hidden;padding:60px;z-index:1;
+}
+.left-panel::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(124,58,237,.15) 0%,rgba(236,72,153,.1) 50%,rgba(14,165,233,.12) 100%);
+}
+.grid-lines{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:.15;}
+.grid-lines svg{width:100%;height:100%;}
+
+.floating-books{position:absolute;inset:0;pointer-events:none;}
+.fb{position:absolute;font-family:'Playfair Display',serif;color:rgba(168,85,247,.08);font-style:italic;font-size:16px;white-space:nowrap;animation:drift 30s linear infinite;}
+.fb:nth-child(1){top:5%;animation-duration:28s;color:rgba(236,72,153,.07);}
+.fb:nth-child(2){top:20%;animation-duration:35s;animation-delay:-8s;color:rgba(14,165,233,.07);}
+.fb:nth-child(3){top:38%;animation-duration:25s;animation-delay:-15s;}
+.fb:nth-child(4){top:55%;animation-duration:32s;animation-delay:-5s;color:rgba(245,158,11,.07);}
+.fb:nth-child(5){top:70%;animation-duration:38s;animation-delay:-20s;color:rgba(236,72,153,.07);}
+.fb:nth-child(6){top:85%;animation-duration:30s;animation-delay:-12s;color:rgba(16,185,129,.07);}
+@keyframes drift{from{transform:translateX(-100%)}to{transform:translateX(110vw)}}
+
+.hero-content{position:relative;z-index:2;text-align:center;max-width:450px;}
+.logo-mark{
+  width:90px;height:90px;border-radius:24px;
+  background:linear-gradient(135deg,var(--violet),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 28px;font-size:40px;
+  box-shadow:0 20px 60px rgba(124,58,237,.5),0 0 0 1px rgba(255,255,255,.1);
+  animation:pulse-glow 3s ease-in-out infinite;
+}
+@keyframes pulse-glow{0%,100%{box-shadow:0 20px 60px rgba(124,58,237,.5),0 0 0 1px rgba(255,255,255,.1);}50%{box-shadow:0 20px 80px rgba(236,72,153,.6),0 0 0 1px rgba(255,255,255,.15);}}
+.hero-title{font-family:'Playfair Display',serif;font-size:58px;font-weight:900;line-height:1.05;color:var(--text);margin-bottom:16px;}
+.hero-title .g1{background:linear-gradient(135deg,var(--violet2),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:16px;color:var(--muted);line-height:1.7;max-width:340px;margin:0 auto 40px;}
+
+.features{display:flex;flex-direction:column;gap:14px;}
+.feat{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px 20px;backdrop-filter:blur(10px);transition:all .3s;}
+.feat:hover{background:rgba(255,255,255,.07);border-color:rgba(168,85,247,.3);transform:translateX(4px);}
+.feat-icon{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.feat:nth-child(1) .feat-icon{background:linear-gradient(135deg,rgba(124,58,237,.4),rgba(168,85,247,.2));}
+.feat:nth-child(2) .feat-icon{background:linear-gradient(135deg,rgba(14,165,233,.4),rgba(56,189,248,.2));}
+.feat:nth-child(3) .feat-icon{background:linear-gradient(135deg,rgba(16,185,129,.4),rgba(52,211,153,.2));}
+.feat-text strong{display:block;font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.feat-text span{font-size:12px;color:var(--muted);}
+
+/* RIGHT PANEL */
+.right-panel{width:45%;background:rgba(15,10,30,.8);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:center;padding:48px 52px;position:relative;z-index:1;border-left:1px solid rgba(168,85,247,.15);}
+.form-wrap{width:100%;max-width:400px;}
+
+.form-logo{display:none;text-align:center;margin-bottom:36px;}
+.form-logo h1{font-family:'Playfair Display',serif;font-size:32px;color:var(--text);}
+.form-logo span{background:linear-gradient(135deg,var(--violet2),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+.form-heading{margin-bottom:28px;}
+.form-heading h2{font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.form-heading p{font-size:14px;color:var(--muted);}
+
+/* ROLE TABS */
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px;}
+.rtab{padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);cursor:pointer;text-align:center;transition:all .3s;color:var(--muted);font-family:'Nunito',sans-serif;position:relative;overflow:hidden;}
+.rtab::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--violet),var(--pink));opacity:0;transition:opacity .3s;}
+.rtab .ri{font-size:24px;display:block;margin-bottom:5px;position:relative;z-index:1;}
+.rtab .rl{font-size:14px;font-weight:700;display:block;position:relative;z-index:1;}
+.rtab .rs{font-size:11px;opacity:.7;position:relative;z-index:1;}
+.rtab.active{border-color:transparent;color:white;}
+.rtab.active::before{opacity:1;}
+.rtab:hover:not(.active){background:rgba(255,255,255,.06);border-color:rgba(168,85,247,.3);color:var(--text);}
+
+/* SAVED USERS DROPDOWN */
+.saved-users-container{position:relative;margin-bottom:10px;}
+.saved-users-dropdown{position:absolute;top:100%;left:0;right:0;background:#1e1640;border:1px solid rgba(168,85,247,.4);border-radius:12px;z-index:50;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;margin-top:4px;}
+.saved-users-dropdown.open{display:block;}
+.saved-user-item{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;transition:background .2s;border-bottom:1px solid rgba(255,255,255,.05);}
+.saved-user-item:last-child{border:none;}
+.saved-user-item:hover{background:rgba(124,58,237,.25);}
+.saved-user-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--pink));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:white;flex-shrink:0;}
+.saved-user-info{flex:1;}
+.saved-user-name{font-size:13px;font-weight:700;color:var(--text);}
+.saved-user-role{font-size:11px;color:var(--muted);}
+.saved-user-pass{font-size:11px;color:rgba(168,85,247,.7);}
+.saved-users-header{padding:8px 16px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid rgba(255,255,255,.05);}
+.saved-hint{font-size:11px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.saved-hint-dot{width:6px;height:6px;border-radius:50%;background:var(--emerald2);}
+
+/* FIELDS */
+.field{margin-bottom:16px;position:relative;}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.field input{width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:14px;outline:none;transition:all .25s;}
+.field input::placeholder{color:rgba(255,255,255,.25);}
+.field input:focus{border-color:rgba(168,85,247,.6);background:rgba(124,58,237,.1);box-shadow:0 0 0 3px rgba(124,58,237,.15);}
+.field-icon{position:absolute;right:14px;top:50%;transform:translateY(20%);font-size:16px;opacity:.5;pointer-events:none;}
+
+.form-error{background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.3);color:#fca5a5;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px;text-align:center;display:none;}
+
+.btn-submit{
+  width:100%;padding:15px;margin-top:6px;
+  background:linear-gradient(135deg,var(--violet),var(--pink));
+  color:white;border:none;border-radius:12px;font-family:'Nunito',sans-serif;
+  font-size:15px;font-weight:800;cursor:pointer;transition:all .3s;letter-spacing:.3px;
+  position:relative;overflow:hidden;
+}
+.btn-submit::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--pink),var(--violet));opacity:0;transition:opacity .3s;}
+.btn-submit:hover::before{opacity:1;}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(124,58,237,.45);}
+.btn-submit span{position:relative;z-index:1;}
+
+.form-footer{text-align:center;margin-top:20px;font-size:13px;color:var(--muted);}
+.form-footer a{background:linear-gradient(135deg,var(--violet2),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;cursor:pointer;font-weight:700;}
+.form-footer a:hover{opacity:.8;}
+
+.loading{display:none;text-align:center;padding:8px;font-size:13px;color:var(--violet2);}
+#register-section{display:none;}
+.reg-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;}
+
+/* COLORFUL DIVIDER */
+.or-divider{display:flex;align-items:center;gap:12px;margin:14px 0;}
+.or-line{flex:1;height:1px;background:rgba(255,255,255,.08);}
+.or-text{font-size:12px;color:var(--muted);}
+
+@media(max-width:860px){
+  .left-panel{display:none;}
+  .right-panel{width:100%;padding:40px 24px;}
+  .form-logo{display:block;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="orb orb4"></div>
+</div>
+
+<div class="left-panel">
+  <div class="floating-books">
+    <div class="fb">The Great Gatsby · To Kill a Mockingbird · One Hundred Years of Solitude · Dune</div>
+    <div class="fb">Harry Potter · 1984 · Brave New World · The Alchemist · Atomic Habits</div>
+    <div class="fb">Pride and Prejudice · War and Peace · Crime and Punishment · The Odyssey</div>
+    <div class="fb">Sapiens · A Brief History of Time · Cosmos · Thinking Fast and Slow</div>
+    <div class="fb">The Da Vinci Code · Murder on the Orient Express · Gone Girl · Big Little Lies</div>
+    <div class="fb">Clean Code · The Pragmatic Programmer · Designing Data-Intensive Applications</div>
+  </div>
+  <div class="hero-content">
+    <div class="logo-mark">📚</div>
+    <h1 class="hero-title">Your world<br>of <span class="g1">stories.</span></h1>
+    <p class="hero-sub">Discover thousands of books, track orders, and build your dream collection — all in one place.</p>
+    <div class="features">
+      <div class="feat"><div class="feat-icon">🛍️</div><div class="feat-text"><strong>Smart Shopping</strong><span>Browse, wishlist and purchase with ease</span></div></div>
+      <div class="feat"><div class="feat-icon">📦</div><div class="feat-text"><strong>Order Tracking</strong><span>Real-time status updates and PDF bills</span></div></div>
+      <div class="feat"><div class="feat-icon">🛡️</div><div class="feat-text"><strong>Admin Control</strong><span>Full inventory, user and order management</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="right-panel">
+  <div class="form-wrap">
+    <div class="form-logo"><h1>Book<span>Shelf</span></h1></div>
+
+    <div class="role-tabs">
+      <button class="rtab active" id="tab-admin" onclick="setRole('admin')">
+        <span class="ri">🛡️</span><span class="rl">Admin</span><span class="rs">Manage store</span>
+      </button>
+      <button class="rtab" id="tab-user" onclick="setRole('user')">
+        <span class="ri">👤</span><span class="rl">Customer</span><span class="rs">Shop &amp; browse</span>
+      </button>
+    </div>
+
+    <!-- LOGIN SECTION -->
+    <div id="login-section">
+      <div class="form-heading">
+        <h2 id="form-heading">Welcome back</h2>
+        <p id="form-sub">Sign in to your admin account</p>
+      </div>
+
+      <!-- Saved accounts hint -->
+      <div id="saved-hint" style="display:none">
+        <div class="saved-hint"><div class="saved-hint-dot"></div><span id="saved-hint-text">Saved accounts found — click to fill</span></div>
+      </div>
+
+      <div class="form-error" id="login-error"></div>
+
+      <div class="field">
+        <label>Username</label>
+        <div class="saved-users-container">
+          <input type="text" id="login-username" placeholder="Enter your username" autocomplete="off" oninput="filterSavedUsers()" onfocus="showSavedDropdown()">
+          <div class="saved-users-dropdown" id="saved-dropdown"></div>
+          <span class="field-icon">👤</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <span class="field-icon">🔒</span>
+      </div>
+      <div class="loading" id="login-loading">✨ Signing in…</div>
+      <button class="btn-submit" onclick="doLogin()"><span>Sign In →</span></button>
+      <div class="form-footer" id="register-toggle-wrap" style="display:none">New here? <a onclick="toggleRegister(true)">Create an account</a></div>
+    </div>
+
+    <!-- REGISTER SECTION -->
+    <div id="register-section">
+      <div class="form-heading"><h2>Create Account</h2><p>Join BookShelf today — it's free!</p></div>
+      <div class="form-error" id="reg-error"></div>
+      <div class="reg-grid">
+        <div class="field"><label>Full Name</label><input id="reg-name" placeholder="Your full name"></div>
+        <div class="field"><label>Username</label><input id="reg-username" placeholder="Choose username"></div>
+        <div class="field"><label>Email</label><input id="reg-email" type="email" placeholder="email@example.com"></div>
+        <div class="field"><label>Phone</label><input id="reg-phone" placeholder="10-digit number"></div>
+      </div>
+      <div class="field"><label>Password</label><input type="password" id="reg-password" placeholder="Create a strong password"></div>
+      <button class="btn-submit" onclick="doRegister()"><span>Create Account →</span></button>
+      <div class="form-footer">Already have an account? <a onclick="toggleRegister(false)">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "http://localhost:5000/api";
+let selectedRole = "admin";
+
+// ─── SAVED CREDENTIALS SYSTEM ───────────────────────────────────────────
+function getSavedUsers() {
+  try { return JSON.parse(localStorage.getItem('bs_saved_users') || '[]'); } catch(e) { return []; }
+}
+function saveUser(username, password, role, name) {
+  const users = getSavedUsers();
+  const idx = users.findIndex(u => u.username === username);
+  const entry = { username, password, role, name: name || username, savedAt: Date.now() };
+  if (idx >= 0) users[idx] = entry; else users.push(entry);
+  localStorage.setItem('bs_saved_users', JSON.stringify(users));
+}
+
+function getSavedForRole(role) {
+  return getSavedUsers().filter(u => u.role === role);
+}
+
+function showSavedDropdown() {
+  const users = getSavedForRole(selectedRole);
+  if (!users.length) return;
+  renderDropdown(users);
+  document.getElementById('saved-dropdown').classList.add('open');
+  setTimeout(() => document.addEventListener('click', hideSavedDropdown, { once: true }), 0);
+}
+
+function hideSavedDropdown() {
+  document.getElementById('saved-dropdown').classList.remove('open');
+}
+
+function renderDropdown(users) {
+  const q = document.getElementById('login-username').value.toLowerCase();
+  const filtered = q ? users.filter(u => u.username.toLowerCase().includes(q) || (u.name||'').toLowerCase().includes(q)) : users;
+  if (!filtered.length) { hideSavedDropdown(); return; }
+  const dropdown = document.getElementById('saved-dropdown');
+  dropdown.innerHTML = `<div class="saved-users-header">💾 Saved Accounts</div>` +
+    filtered.map(u => `
+      <div class="saved-user-item" onclick="fillCredentials('${u.username}','${u.password}')">
+        <div class="saved-user-avatar">${(u.name||u.username)[0].toUpperCase()}</div>
+        <div class="saved-user-info">
+          <div class="saved-user-name">${u.name || u.username}</div>
+          <div class="saved-user-pass">Username: ${u.username} &nbsp;·&nbsp; Password: ${'•'.repeat(Math.min(u.password.length,8))}</div>
+        </div>
+        <span style="font-size:18px">→</span>
+      </div>`).join('');
+}
+
+function filterSavedUsers() {
+  const users = getSavedForRole(selectedRole);
+  if (!users.length) return;
+  renderDropdown(users);
+  document.getElementById('saved-dropdown').classList.add('open');
+}
+
+function fillCredentials(username, password) {
+  document.getElementById('login-username').value = username;
+  document.getElementById('login-password').value = password;
+  hideSavedDropdown();
+  document.getElementById('login-error').style.display = 'none';
+}
+
+function updateSavedHint() {
+  const users = getSavedForRole(selectedRole);
+  const hint = document.getElementById('saved-hint');
+  if (users.length) {
+    hint.style.display = 'block';
+    document.getElementById('saved-hint-text').textContent = `${users.length} saved account${users.length>1?'s':''} — click username to fill`;
+  } else {
+    hint.style.display = 'none';
+  }
+}
+
+// ─── ROLE & FORM ────────────────────────────────────────────────────────
+function setRole(role) {
+  selectedRole = role;
+  document.getElementById("tab-admin").classList.toggle("active", role==="admin");
+  document.getElementById("tab-user").classList.toggle("active", role==="user");
+  document.getElementById("form-heading").textContent = role==="admin" ? "Welcome back" : "Hello, reader";
+  document.getElementById("form-sub").textContent = role==="admin" ? "Sign in to your admin account" : "Sign in to your customer account";
+  document.getElementById("register-toggle-wrap").style.display = role==="user" ? "block" : "none";
+  document.getElementById("login-username").value = "";
+  document.getElementById("login-password").value = "";
+  hideSavedDropdown();
+  updateSavedHint();
+}
+
+function toggleRegister(show) {
+  document.getElementById("login-section").style.display    = show ? "none"  : "block";
+  document.getElementById("register-section").style.display = show ? "block" : "none";
+}
+
+// ─── LOGIN ───────────────────────────────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById("login-username").value.trim();
+  const password = document.getElementById("login-password").value;
+  const errEl = document.getElementById("login-error"), loadEl = document.getElementById("login-loading");
+  errEl.style.display = "none";
+  if (!username || !password) { errEl.textContent="Please enter username and password"; errEl.style.display="block"; return; }
+  loadEl.style.display = "block";
+  try {
+    const res  = await fetch(API+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
+    const data = await res.json();
+    loadEl.style.display = "none";
+    if (!res.ok) { errEl.textContent=data.error||"Login failed"; errEl.style.display="block"; return; }
+    if (data.role !== selectedRole) { errEl.textContent=`This account is a '${data.role}'. Please select the correct role tab.`; errEl.style.display="block"; return; }
+    // Save credentials for future sign-in
+    saveUser(username, password, data.role, data.name);
+    sessionStorage.setItem("bs_user", JSON.stringify(data));
+    window.location.href = data.role==="admin" ? "admin.html" : "user.html";
+  } catch(e) {
+    loadEl.style.display = "none";
+    errEl.textContent = "Cannot connect to server. Make sure Flask (python app.py) is running.";
+    errEl.style.display = "block";
+  }
+}
+
+// ─── REGISTER ────────────────────────────────────────────────────────────
+async function doRegister() {
+  const name=document.getElementById("reg-name").value.trim(), username=document.getElementById("reg-username").value.trim();
+  const email=document.getElementById("reg-email").value.trim(), phone=document.getElementById("reg-phone").value.trim();
+  const password=document.getElementById("reg-password").value, errEl=document.getElementById("reg-error");
+  errEl.style.display="none";
+  if (!name||!username||!password) { errEl.textContent="Name, username & password required"; errEl.style.display="block"; return; }
+  try {
+    const res=await fetch(API+"/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,username,email,phone,password})});
+    const data=await res.json();
+    if (!res.ok) { errEl.textContent=data.error||"Registration failed"; errEl.style.display="block"; return; }
+    // Save credentials after registration so they appear at sign-in
+    saveUser(username, password, 'user', name);
+    alert("✅ Account created! Your credentials have been saved for future sign-ins."); 
+    toggleRegister(false); 
+    setRole("user");
+    // Pre-fill the login form
+    document.getElementById('login-username').value = username;
+    document.getElementById('login-password').value = password;
+  } catch(e) { errEl.textContent="Cannot connect to server"; errEl.style.display="block"; }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+updateSavedHint();
+// Close dropdown when clicking outside
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.saved-users-container')) hideSavedDropdown();
+});
+</script>
+</body>
+</html>

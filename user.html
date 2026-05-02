@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>BookShelf — Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --violet:#7c3aed;--violet2:#a855f7;--pink:#ec4899;--pink2:#f472b6;
+  --teal:#0ea5e9;--teal2:#38bdf8;--amber:#f59e0b;--amber2:#fbbf24;
+  --emerald:#10b981;--emerald2:#34d399;--rose:#f43f5e;--orange:#f97316;
+  --bg:#f5f0ff;--bg2:#ede5ff;--cream:#fdf4ff;
+  --ink:#1e0a3c;--muted:#7c6b9e;--border:#e0d4f8;
+  --sidebar:#1a0a35;--card:#fff;
+  --shadow:0 4px 24px rgba(124,58,237,.08);--radius:16px;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;font-size:14px;}
+
+/* SIDEBAR */
+#sidebar{width:240px;min-height:100vh;background:var(--sidebar);color:#e8dcc8;display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;
+background:linear-gradient(180deg,#1a0a35 0%,#0d051e 100%);}
+.s-logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.06);}
+.s-logo h1{font-family:'Playfair Display',serif;font-size:24px;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.s-logo p{font-size:11px;color:#5a4878;margin-top:2px;}
+.user-chip{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;background:rgba(168,85,247,.1);border-radius:12px;border:1px solid rgba(168,85,247,.2);}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0;}
+.user-info .uname{font-size:13px;font-weight:700;background:linear-gradient(135deg,#a855f7,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.user-info .urole{font-size:10px;color:#5a4878;}
+nav{flex:1;padding:12px 0;}
+.nav-sect{padding:8px 20px 4px;font-size:10px;color:#3a2855;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;}
+.nav-item{display:flex;align-items:center;justify-content:space-between;padding:11px 20px;cursor:pointer;color:#8a78a8;font-size:13px;font-weight:600;border-left:3px solid transparent;transition:all .2s;border-radius:0 8px 8px 0;margin-right:8px;}
+.nav-item:hover{background:rgba(168,85,247,.12);color:#c4b0e8;}
+.nav-item.active{background:rgba(168,85,247,.18);color:#d8c4ff;border-left-color:#a855f7;}
+.nav-left{display:flex;align-items:center;gap:10px;}
+.nav-left .icon{font-size:16px;width:20px;text-align:center;}
+.nav-badge{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;min-width:22px;text-align:center;}
+.s-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.05);}
+.logout-btn{background:none;border:1px solid rgba(255,255,255,.1);color:#7a6898;font-size:12px;font-weight:700;padding:9px 14px;border-radius:10px;cursor:pointer;width:100%;font-family:'Nunito',sans-serif;transition:all .2s;}
+.logout-btn:hover{background:linear-gradient(135deg,#f43f5e,#f97316);color:#fff;border-color:transparent;}
+
+/* MAIN */
+#main{margin-left:240px;flex:1;display:flex;flex-direction:column;}
+.topbar{background:rgba(255,255,255,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 20px rgba(124,58,237,.06);}
+.page-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;background:linear-gradient(135deg,var(--violet),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.topbar-actions{display:flex;gap:10px;align-items:center;}
+.page{padding:28px;flex:1;}
+.section{display:none;} .section.active{display:block;}
+
+/* CATEGORY FILTER PILLS */
+.cat-pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;}
+.cat-pill{padding:8px 18px;border-radius:50px;border:2px solid var(--border);background:white;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;transition:all .25s;white-space:nowrap;}
+.cat-pill:hover{border-color:var(--violet2);color:var(--violet);}
+.cat-pill.active{background:linear-gradient(135deg,var(--violet),var(--pink));border-color:transparent;color:white;box-shadow:0 4px 16px rgba(124,58,237,.35);}
+
+/* BOOK GRID */
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:20px;}
+.book-card{background:var(--card);border-radius:var(--radius);border:2px solid var(--border);overflow:hidden;transition:all .3s;cursor:pointer;position:relative;}
+.book-card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(124,58,237,.18);border-color:var(--violet2);}
+.book-cover{height:220px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.book-cover img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.book-card:hover .book-cover img{transform:scale(1.06);}
+.book-cover-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.book-cover-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5) 0%,transparent 50%);}
+.book-badge{position:absolute;top:10px;right:10px;font-size:10px;font-weight:800;padding:4px 10px;border-radius:20px;background:linear-gradient(135deg,#f59e0b,#f97316);color:white;box-shadow:0 2px 8px rgba(245,158,11,.4);}
+.book-info{padding:14px 16px;}
+.book-title{font-weight:800;font-size:14px;margin-bottom:3px;line-height:1.35;color:var(--ink);}
+.book-author{font-size:12px;color:var(--muted);margin-bottom:10px;}
+.book-footer{display:flex;align-items:center;justify-content:space-between;}
+.book-price{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;background:linear-gradient(135deg,var(--violet),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.book-actions{display:flex;gap:6px;}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:2px solid var(--border);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;}
+.icon-btn:hover{background:linear-gradient(135deg,var(--violet),var(--pink));border-color:transparent;transform:scale(1.15);}
+.out-of-stock{font-size:11px;color:var(--rose);font-weight:700;margin-top:6px;}
+
+/* SEARCH */
+.search-row{display:flex;gap:12px;align-items:center;margin-bottom:24px;flex-wrap:wrap;}
+.search-bar{display:flex;align-items:center;background:var(--card);border:2px solid var(--border);border-radius:12px;padding:11px 16px;gap:8px;flex:1;max-width:440px;box-shadow:var(--shadow);transition:border-color .2s;}
+.search-bar:focus-within{border-color:var(--violet2);}
+.search-bar input{border:none;background:transparent;outline:none;font-family:'Nunito',sans-serif;font-size:14px;color:var(--ink);width:100%;font-weight:600;}
+.search-bar input::placeholder{color:var(--muted);}
+select.fsel{padding:10px 14px;font-size:13px;border:2px solid var(--border);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;outline:none;font-family:'Nunito',sans-serif;font-weight:600;transition:border-color .2s;}
+select.fsel:focus{border-color:var(--violet2);}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:2px solid var(--border);overflow:hidden;margin-bottom:20px;}
+.card-hdr{padding:18px 22px;border-bottom:2px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:linear-gradient(135deg,rgba(124,58,237,.04),rgba(236,72,153,.04));}
+.card-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+
+/* CART */
+.cart-row{display:flex;align-items:center;gap:16px;padding:16px 22px;border-bottom:2px solid #f5f0ff;}
+.cart-row:last-child{border:none;}
+.cart-cover{width:56px;height:72px;border-radius:10px;overflow:hidden;flex-shrink:0;position:relative;}
+.cart-cover img{width:100%;height:100%;object-fit:cover;}
+.cart-cover-fb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.cart-info{flex:1;}
+.cart-title{font-weight:800;font-size:14px;}
+.cart-author{font-size:12px;color:var(--muted);}
+.cart-price{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;background:linear-gradient(135deg,var(--violet),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;}
+.qty-ctrl{display:flex;align-items:center;gap:6px;}
+.qty-btn{width:32px;height:32px;border-radius:8px;border:2px solid var(--border);background:var(--bg);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;font-weight:800;}
+.qty-btn:hover{background:linear-gradient(135deg,var(--violet),var(--pink));border-color:transparent;color:white;}
+.qty-num{font-weight:800;min-width:28px;text-align:center;}
+.cart-total-row{padding:18px 22px;background:linear-gradient(135deg,rgba(124,58,237,.06),rgba(236,72,153,.06));display:flex;align-items:center;justify-content:space-between;}
+.cart-total{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;background:linear-gradient(135deg,var(--violet),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* WISHLIST */
+.wish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;padding:18px;}
+
+/* ORDERS TABLE */
+table{width:100%;border-collapse:collapse;}
+thead th{background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(236,72,153,.05));padding:12px 16px;text-align:left;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--border);}
+tbody tr{border-bottom:1px solid #f5f0ff;transition:background .15s;}
+tbody tr:last-child{border:none;}
+tbody tr:hover{background:rgba(124,58,237,.03);}
+td{padding:13px 16px;vertical-align:middle;}
+
+/* BADGES */
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800;}
+.badge-confirmed,.badge-delivered{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46;}
+.badge-shipped{background:linear-gradient(135deg,#cffafe,#a5f3fc);color:#164e63;}
+.badge-pending{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;}
+.badge-cancelled{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#991b1b;}
+
+/* NOTIFICATIONS */
+.notif-item{padding:18px 22px;border-bottom:1px solid #f5f0ff;display:flex;gap:14px;align-items:flex-start;transition:background .15s;}
+.notif-item:last-child{border:none;}
+.notif-item.unread{background:rgba(124,58,237,.04);}
+.notif-dot{width:10px;height:10px;border-radius:50%;background:#ddd;flex-shrink:0;margin-top:5px;}
+.notif-item.unread .notif-dot{background:var(--violet2);box-shadow:0 0 8px rgba(168,85,247,.5);}
+.notif-title{font-weight:800;font-size:14px;margin-bottom:3px;}
+.notif-msg{font-size:13px;color:var(--muted);line-height:1.5;}
+.notif-time{font-size:11px;color:#c0b0d0;margin-top:4px;}
+
+/* BUTTONS */
+.btn{padding:10px 20px;border-radius:10px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;transition:all .25s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;box-shadow:0 4px 16px rgba(124,58,237,.3);}
+.btn-primary:hover{box-shadow:0 8px 24px rgba(124,58,237,.45);transform:translateY(-1px);}
+.btn-danger{background:linear-gradient(135deg,#f43f5e,#f97316);color:#fff;} .btn-danger:hover{opacity:.9;}
+.btn-ghost{background:transparent;color:var(--muted);border:2px solid var(--border);} .btn-ghost:hover{background:var(--bg);color:var(--ink);}
+.btn-sm{padding:6px 14px;font-size:12px;}
+.btn-sage{background:linear-gradient(135deg,#10b981,#34d399);color:#fff;} .btn-sage:hover{opacity:.9;}
+.btn-full{width:100%;justify-content:center;}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(20,5,50,.55);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(6px);}
+.modal-ov.open{opacity:1;pointer-events:all;}
+.modal{background:var(--card);border-radius:20px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(124,58,237,.25);transform:translateY(20px);transition:transform .25s;border:2px solid var(--border);}
+.modal-ov.open .modal{transform:translateY(0);}
+.modal-hdr{padding:22px 26px 18px;border-bottom:2px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(124,58,237,.05),rgba(236,72,153,.05));}
+.modal-hdr h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--bg);}
+.modal-body{padding:24px 26px;}
+.modal-foot{padding:16px 26px 22px;display:flex;justify-content:flex-end;gap:8px;border-top:2px solid var(--border);}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:14px;}
+label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+input,select,textarea{padding:11px 14px;border:2px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:13px;color:var(--ink);background:#fff;outline:none;transition:border-color .2s;font-weight:600;}
+input:focus,select:focus,textarea:focus{border-color:var(--violet2);box-shadow:0 0 0 3px rgba(124,58,237,.1);}
+textarea{resize:vertical;min-height:70px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.3);animation:slideUp .3s ease;border-left:4px solid var(--violet2);}
+.toast.ok{border-left-color:var(--emerald2);} .toast.err{border-left-color:var(--rose);}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.empty{text-align:center;padding:56px 20px;color:var(--muted);}
+.empty-ico{font-size:56px;margin-bottom:14px;}
+
+/* DETAIL MODAL */
+.detail-cover{height:240px;border-radius:14px;overflow:hidden;margin-bottom:22px;position:relative;}
+.detail-cover img{width:100%;height:100%;object-fit:cover;}
+.detail-cover-fb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:72px;}
+.detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-bottom:20px;}
+.detail-meta-item label{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:800;margin-bottom:3px;}
+.detail-meta-item span{font-size:14px;font-weight:700;}
+
+/* BILL */
+.bill-box{background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:24px;font-family:monospace;font-size:13px;line-height:1.9;white-space:pre-wrap;max-height:420px;overflow-y:auto;}
+
+/* SECTION HEADER */
+.section-hero{background:linear-gradient(135deg,var(--violet),var(--pink),var(--teal));border-radius:20px;padding:28px 32px;margin-bottom:28px;color:white;position:relative;overflow:hidden;}
+.section-hero::before{content:'📚';position:absolute;right:-20px;top:-20px;font-size:120px;opacity:.12;}
+.section-hero h2{font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px;}
+.section-hero p{opacity:.85;font-size:14px;}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="s-logo">
+    <h1>📚 BookShelf</h1>
+    <p>Your Reading Journey</p>
+    <div class="user-chip">
+      <div class="user-avatar" id="u-avatar">?</div>
+      <div class="user-info">
+        <div class="uname" id="u-name">User</div>
+        <div class="urole">Customer</div>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-sect">Browse</div>
+    <div class="nav-item active" data-sec="shop"><div class="nav-left"><span class="icon">🛍️</span>Shop Books</div></div>
+    <div class="nav-sect">My Account</div>
+    <div class="nav-item" data-sec="cart"><div class="nav-left"><span class="icon">🛒</span>My Cart</div><span class="nav-badge" id="cart-count">0</span></div>
+    <div class="nav-item" data-sec="wishlist"><div class="nav-left"><span class="icon">❤️</span>Wishlist</div><span class="nav-badge" id="wish-count">0</span></div>
+    <div class="nav-item" data-sec="orders"><div class="nav-left"><span class="icon">📦</span>My Orders</div></div>
+    <div class="nav-item" data-sec="notifications"><div class="nav-left"><span class="icon">🔔</span>Notifications</div><span class="nav-badge" id="notif-count">0</span></div>
+  </nav>
+  <div class="s-footer">
+    <button class="logout-btn" onclick="logout()">⎋ Logout</button>
+  </div>
+</aside>
+
+<main id="main">
+  <div class="topbar">
+    <div class="page-title" id="pg-title">Shop Books</div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary btn-sm" onclick="goSec('cart')">🛒 Cart (<span id="cart-count-top">0</span>)</button>
+    </div>
+  </div>
+  <div class="page">
+
+    <!-- SHOP -->
+    <div id="sec-shop" class="section active">
+      <div class="section-hero">
+        <h2>Discover Amazing Books ✨</h2>
+        <p>Browse thousands of titles across every genre and era</p>
+      </div>
+      <div class="search-row">
+        <div class="search-bar"><span>🔍</span><input id="sh-search" placeholder="Search books, authors, ISBN…"></div>
+        <select class="fsel" id="sh-cat"><option value="">All Categories</option></select>
+      </div>
+      <div class="cat-pills" id="cat-pills"></div>
+      <div class="book-grid" id="book-grid"></div>
+    </div>
+
+    <!-- CART -->
+    <div id="sec-cart" class="section">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">🛒 Shopping Cart</span>
+          <button class="btn btn-ghost btn-sm" onclick="clearCart()">🗑 Clear All</button></div>
+        <div id="cart-items"></div>
+        <div class="cart-total-row" id="cart-total-row" style="display:none">
+          <div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:2px;font-weight:700">Order Total</div>
+            <div class="cart-total">₹<span id="cart-grand">0</span></div>
+          </div>
+          <button class="btn btn-primary" onclick="openCheckout()">Proceed to Checkout →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WISHLIST -->
+    <div id="sec-wishlist" class="section">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">❤️ My Wishlist</span></div>
+        <div class="wish-grid" id="wish-grid"></div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div id="sec-orders" class="section">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">📦 My Orders</span></div>
+        <table><thead><tr><th>Order #</th><th>Books</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Bill</th></tr></thead>
+        <tbody id="ord-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="sec-notifications" class="section">
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">🔔 Notifications</span>
+          <button class="btn btn-ghost btn-sm" onclick="markAllRead()">✓ Mark All Read</button>
+        </div>
+        <div id="notif-list"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- BOOK DETAIL MODAL -->
+<div class="modal-ov" id="m-detail">
+  <div class="modal" style="width:600px">
+    <div class="modal-hdr"><h2 id="det-title">Book Details</h2><button class="modal-close" onclick="closeM('m-detail')">✕</button></div>
+    <div class="modal-body">
+      <div class="detail-cover" id="det-cover"></div>
+      <div class="detail-meta" id="det-meta"></div>
+      <div id="det-desc" style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:20px;font-weight:600;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeM('m-detail')">Close</button>
+      <button class="btn btn-ghost" id="det-wish-btn" onclick="wishFromDetail()">❤️ Wishlist</button>
+      <button class="btn btn-primary" id="det-cart-btn" onclick="cartFromDetail()">🛒 Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-ov" id="m-checkout">
+  <div class="modal" style="width:520px">
+    <div class="modal-hdr"><h2>Checkout</h2><button class="modal-close" onclick="closeM('m-checkout')">✕</button></div>
+    <div class="modal-body">
+      <div style="background:var(--bg);border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid var(--border);">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:800;text-transform:uppercase;letter-spacing:.8px">Order Summary</div>
+        <div id="checkout-summary"></div>
+        <div style="margin-top:10px;padding-top:10px;border-top:2px solid var(--border);font-family:'Playfair Display',serif;font-size:22px;font-weight:700">Total: ₹<span id="checkout-total">0</span></div>
+      </div>
+      <div class="fg"><label>Delivery Address *</label><textarea id="ck-address" placeholder="Enter your full delivery address…"></textarea></div>
+      <div class="fg"><label>Payment Method *</label>
+        <select id="ck-payment">
+          <option value="cod">Cash on Delivery</option>
+          <option value="upi">UPI</option>
+          <option value="card">Credit / Debit Card</option>
+          <option value="netbanking">Net Banking</option>
+        </select>
+      </div>
+      <div id="ck-extra" style="display:none">
+        <div class="fg"><label>Payment Details</label><input id="ck-paydetail" placeholder="Enter payment details"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeM('m-checkout')">Cancel</button>
+      <button class="btn btn-primary" onclick="placeOrder()">💳 Confirm &amp; Pay</button>
+    </div>
+  </div>
+</div>
+
+<!-- BILL MODAL -->
+<div class="modal-ov" id="m-bill">
+  <div class="modal" style="width:560px">
+    <div class="modal-hdr"><h2>🧾 Invoice</h2><button class="modal-close" onclick="closeM('m-bill')">✕</button></div>
+    <div class="modal-body">
+      <div class="bill-box" id="bill-content"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeM('m-bill')">Close</button>
+      <button class="btn btn-primary" onclick="downloadBillPDF()">⬇ Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = "http://localhost:5000/api";
+const _u = sessionStorage.getItem("bs_user");
+if (!_u) { location.href = "index.html"; }
+const ME = JSON.parse(_u || "{}");
+if (ME.role !== "user") { location.href = "index.html"; }
+
+document.getElementById("u-name").textContent   = ME.name || ME.username;
+document.getElementById("u-avatar").textContent = (ME.name || ME.username || "?")[0].toUpperCase();
+
+function logout() { sessionStorage.clear(); location.href = "index.html"; }
+function goSec(name) { document.querySelector(`.nav-item[data-sec="${name}"]`).click(); }
+
+document.querySelectorAll(".nav-item").forEach(el => {
+  el.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    el.classList.add("active");
+    const sec = el.dataset.sec;
+    document.getElementById("sec-" + sec).classList.add("active");
+    document.getElementById("pg-title").textContent = el.querySelector(".nav-left")?.textContent.trim() || "";
+    ({ shop: loadShop, cart: loadCart, wishlist: loadWishlist, orders: loadOrders, notifications: loadNotifs }[sec] || function(){})();
+  });
+});
+
+async function api(url, opts = {}) {
+  try {
+    const r = await fetch(API + url, { headers: { "Content-Type": "application/json" }, ...opts });
+    return await r.json();
+  } catch(e) { 
+    // Backend unreachable - use static data
+    return null; 
+  }
+}
+
+function toast(msg, type = "ok") {
+  const el = document.createElement("div");
+  el.className = "toast " + (type === "ok" ? "ok" : "err"); el.textContent = msg;
+  document.getElementById("toast").appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+function openM(id)  { document.getElementById(id).classList.add("open"); }
+function closeM(id) { document.getElementById(id).classList.remove("open"); }
+document.querySelectorAll(".modal-ov").forEach(o => o.addEventListener("click", e => { if (e.target === o) o.classList.remove("open"); }));
+
+document.getElementById("ck-payment").addEventListener("change", function() {
+  document.getElementById("ck-extra").style.display = this.value === "cod" ? "none" : "block";
+  document.getElementById("ck-paydetail").placeholder = this.value === "upi" ? "UPI ID (e.g. name@upi)" : this.value === "card" ? "16-digit card number" : "Account/IFSC details";
+});
+
+// ──────────────────────────────────────────────────────────────
+// STATIC BOOKS DATA (used when backend is not available)
+// ──────────────────────────────────────────────────────────────
+const STATIC_BOOKS = [
+  // FICTION
+  { id:1, title:"The Great Gatsby", author:"F. Scott Fitzgerald", category:"Fiction", price:299, stock:15, cover_image:"https://covers.openlibrary.org/b/id/8432472-L.jpg", description:"A story of the mysterious millionaire Jay Gatsby and his obsession with Daisy Buchanan.", cover_color:"#1a6b4a" },
+  { id:2, title:"To Kill a Mockingbird", author:"Harper Lee", category:"Fiction", price:349, stock:12, cover_image:"https://covers.openlibrary.org/b/id/8228691-L.jpg", description:"A gripping tale of racial injustice and the loss of innocence in the American South.", cover_color:"#4a2c0a" },
+  { id:3, title:"1984", author:"George Orwell", category:"Fiction", price:279, stock:20, cover_image:"https://covers.openlibrary.org/b/id/7222246-L.jpg", description:"A dystopian novel about totalitarianism, surveillance, and the struggle for truth.", cover_color:"#0a1a4a" },
+  { id:4, title:"Pride and Prejudice", author:"Jane Austen", category:"Fiction", price:259, stock:18, cover_image:"https://covers.openlibrary.org/b/id/8739161-L.jpg", description:"A romantic novel about manners, marriage, and society in Regency-era England.", cover_color:"#6a1a3a" },
+  { id:5, title:"The Alchemist", author:"Paulo Coelho", category:"Fiction", price:319, stock:25, cover_image:"https://covers.openlibrary.org/b/id/6979861-L.jpg", description:"A magical story about following your dreams and finding your personal legend.", cover_color:"#7a4a0a" },
+  { id:6, title:"Brave New World", author:"Aldous Huxley", category:"Fiction", price:289, stock:14, cover_image:"https://covers.openlibrary.org/b/id/8305542-L.jpg", description:"A dystopian vision of a future society controlled by technology and conditioning.", cover_color:"#1a3a6a" },
+  { id:7, title:"One Hundred Years of Solitude", author:"Gabriel García Márquez", category:"Fiction", price:399, stock:10, cover_image:"https://covers.openlibrary.org/b/id/8701166-L.jpg", description:"A landmark of magical realism following the Buendía family across seven generations.", cover_color:"#5a1a6a" },
+  { id:8, title:"The Catcher in the Rye", author:"J.D. Salinger", category:"Fiction", price:269, stock:16, cover_image:"https://covers.openlibrary.org/b/id/8231856-L.jpg", description:"Holden Caulfield's rebellious journey through New York after being expelled from school.", cover_color:"#c8822a" },
+
+  // MYSTERY
+  { id:9, title:"Murder on the Orient Express", author:"Agatha Christie", category:"Mystery", price:329, stock:22, cover_image:"https://covers.openlibrary.org/b/id/8106861-L.jpg", description:"Hercule Poirot investigates a murder aboard the famous Orient Express train.", cover_color:"#1a4a6a" },
+  { id:10, title:"Gone Girl", author:"Gillian Flynn", category:"Mystery", price:359, stock:13, cover_image:"https://covers.openlibrary.org/b/id/7890976-L.jpg", description:"A chilling psychological thriller about a woman who goes missing on her wedding anniversary.", cover_color:"#0a1a0a" },
+  { id:11, title:"The Girl with the Dragon Tattoo", author:"Stieg Larsson", category:"Mystery", price:379, stock:9, cover_image:"https://covers.openlibrary.org/b/id/7887822-L.jpg", description:"A gripping mystery involving a disgraced journalist and a brilliant but troubled hacker.", cover_color:"#2a0a0a" },
+  { id:12, title:"Big Little Lies", author:"Liane Moriarty", category:"Mystery", price:339, stock:17, cover_image:"https://covers.openlibrary.org/b/id/8239218-L.jpg", description:"Three women whose seemingly perfect lives unravel to reveal dark secrets.", cover_color:"#0a3a6a" },
+  { id:13, title:"The Da Vinci Code", author:"Dan Brown", category:"Mystery", price:349, stock:30, cover_image:"https://covers.openlibrary.org/b/id/8356512-L.jpg", description:"A Harvard professor uncovers a conspiracy hidden in Da Vinci's artworks.", cover_color:"#3a1a0a" },
+  { id:14, title:"In the Woods", author:"Tana French", category:"Mystery", price:319, stock:11, cover_image:"https://covers.openlibrary.org/b/id/6543978-L.jpg", description:"A Dublin detective investigates a murder at an ancient Irish archaeological site.", cover_color:"#0a2a0a" },
+
+  // SCIENCE
+  { id:15, title:"Sapiens", author:"Yuval Noah Harari", category:"Science", price:449, stock:35, cover_image:"https://covers.openlibrary.org/b/id/8751221-L.jpg", description:"A brief history of humankind from the Stone Age to the modern era.", cover_color:"#0a2a4a" },
+  { id:16, title:"A Brief History of Time", author:"Stephen Hawking", category:"Science", price:399, stock:28, cover_image:"https://covers.openlibrary.org/b/id/7890977-L.jpg", description:"An exploration of cosmology, the Big Bang, black holes, and the nature of time.", cover_color:"#0a0a3a" },
+  { id:17, title:"Cosmos", author:"Carl Sagan", category:"Science", price:429, stock:19, cover_image:"https://covers.openlibrary.org/b/id/8391870-L.jpg", description:"A personal voyage through space and time exploring the universe we inhabit.", cover_color:"#0a1a3a" },
+  { id:18, title:"The Elegant Universe", author:"Brian Greene", category:"Science", price:389, stock:14, cover_image:"https://covers.openlibrary.org/b/id/8094326-L.jpg", description:"Superstrings, hidden dimensions, and the quest for the ultimate theory.", cover_color:"#1a0a3a" },
+  { id:19, title:"Astrophysics for People in a Hurry", author:"Neil deGrasse Tyson", category:"Science", price:349, stock:22, cover_image:"https://covers.openlibrary.org/b/id/8081027-L.jpg", description:"The most engaging short book on everything you need to know about the universe.", cover_color:"#0a0a2a" },
+  { id:20, title:"The Gene", author:"Siddhartha Mukherjee", category:"Science", price:479, stock:12, cover_image:"https://covers.openlibrary.org/b/id/7978745-L.jpg", description:"An intimate history of the gene and how it shapes human identity and culture.", cover_color:"#1a3a1a" },
+
+  // SELF-HELP
+  { id:21, title:"Atomic Habits", author:"James Clear", category:"Self-Help", price:399, stock:45, cover_image:"https://covers.openlibrary.org/b/id/10527168-L.jpg", description:"An easy and proven way to build good habits and break bad ones.", cover_color:"#1a3a1a" },
+  { id:22, title:"Think and Grow Rich", author:"Napoleon Hill", category:"Self-Help", price:299, stock:33, cover_image:"https://covers.openlibrary.org/b/id/8306631-L.jpg", description:"The classic guide to achieving success through the power of thoughts and beliefs.", cover_color:"#4a3a0a" },
+  { id:23, title:"The Power of Now", author:"Eckhart Tolle", category:"Self-Help", price:349, stock:27, cover_image:"https://covers.openlibrary.org/b/id/7221272-L.jpg", description:"A guide to spiritual enlightenment and living fully in the present moment.", cover_color:"#0a3a3a" },
+  { id:24, title:"How to Win Friends", author:"Dale Carnegie", category:"Self-Help", price:279, stock:38, cover_image:"https://covers.openlibrary.org/b/id/8239111-L.jpg", description:"Timeless principles for influencing people and building meaningful relationships.", cover_color:"#3a1a0a" },
+  { id:25, title:"The 7 Habits of Highly Effective People", author:"Stephen R. Covey", category:"Self-Help", price:359, stock:29, cover_image:"https://covers.openlibrary.org/b/id/8234485-L.jpg", description:"Powerful lessons in personal change for transforming your private and public life.", cover_color:"#1a1a4a" },
+  { id:26, title:"Mindset", author:"Carol S. Dweck", category:"Self-Help", price:329, stock:24, cover_image:"https://covers.openlibrary.org/b/id/8240438-L.jpg", description:"The new psychology of success: developing a growth mindset in every area of life.", cover_color:"#3a0a3a" },
+
+  // TECHNOLOGY
+  { id:27, title:"Clean Code", author:"Robert C. Martin", category:"Technology", price:599, stock:20, cover_image:"https://covers.openlibrary.org/b/id/8078044-L.jpg", description:"A handbook of agile software craftsmanship for writing readable, maintainable code.", cover_color:"#1a1a1a" },
+  { id:28, title:"The Pragmatic Programmer", author:"Andrew Hunt", category:"Technology", price:649, stock:15, cover_image:"https://covers.openlibrary.org/b/id/8306656-L.jpg", description:"From journeyman to master — a guide to becoming an effective programmer.", cover_color:"#2a1a0a" },
+  { id:29, title:"Designing Data-Intensive Applications", author:"Martin Kleppmann", category:"Technology", price:799, stock:12, cover_image:"https://covers.openlibrary.org/b/id/10857553-L.jpg", description:"The big ideas behind reliable, scalable, and maintainable systems.", cover_color:"#0a2a3a" },
+  { id:30, title:"The Innovators", author:"Walter Isaacson", category:"Technology", price:499, stock:18, cover_image:"https://covers.openlibrary.org/b/id/8306610-L.jpg", description:"How a group of hackers, geniuses, and geeks created the digital revolution.", cover_color:"#0a1a4a" },
+  { id:31, title:"Zero to One", author:"Peter Thiel", category:"Technology", price:449, stock:26, cover_image:"https://covers.openlibrary.org/b/id/7901699-L.jpg", description:"Notes on startups and how to build the future — the contrarian guide to business.", cover_color:"#1a0a1a" },
+  { id:32, title:"The Lean Startup", author:"Eric Ries", category:"Technology", price:429, stock:21, cover_image:"https://covers.openlibrary.org/b/id/8306616-L.jpg", description:"How today's entrepreneurs use continuous innovation to create radically successful businesses.", cover_color:"#2a2a0a" },
+
+  // FANTASY
+  { id:33, title:"Harry Potter & the Philosopher's Stone", author:"J.K. Rowling", category:"Fantasy", price:399, stock:50, cover_image:"https://covers.openlibrary.org/b/id/10110415-L.jpg", description:"An orphan boy discovers he is a wizard and is invited to attend Hogwarts School.", cover_color:"#6a0a0a" },
+  { id:34, title:"The Lord of the Rings", author:"J.R.R. Tolkien", category:"Fantasy", price:699, stock:22, cover_image:"https://covers.openlibrary.org/b/id/8406786-L.jpg", description:"The epic quest to destroy the One Ring and defeat the Dark Lord Sauron.", cover_color:"#2a3a0a" },
+  { id:35, title:"Dune", author:"Frank Herbert", category:"Fantasy", price:449, stock:28, cover_image:"https://covers.openlibrary.org/b/id/8345946-L.jpg", description:"The story of Paul Atreides, heir to a noble family tasked with ruling a desert planet.", cover_color:"#6a4a0a" },
+  { id:36, title:"The Name of the Wind", author:"Patrick Rothfuss", category:"Fantasy", price:419, stock:16, cover_image:"https://covers.openlibrary.org/b/id/7895401-L.jpg", description:"The tale of Kvothe, a legendary wizard, in his own words.", cover_color:"#3a1a0a" },
+  { id:37, title:"A Game of Thrones", author:"George R.R. Martin", category:"Fantasy", price:499, stock:35, cover_image:"https://covers.openlibrary.org/b/id/7898938-L.jpg", description:"The first book in the epic fantasy series set in the Seven Kingdoms of Westeros.", cover_color:"#1a1a2a" },
+  { id:38, title:"The Hitchhiker's Guide to the Galaxy", author:"Douglas Adams", category:"Fantasy", price:329, stock:32, cover_image:"https://covers.openlibrary.org/b/id/8226140-L.jpg", description:"The answer to life, the universe, and everything — a comedic science fiction classic.", cover_color:"#0a2a4a" },
+];
+
+const STATIC_CATS = [...new Set(STATIC_BOOKS.map(b => b.category))];
+
+let allBooks = STATIC_BOOKS, filteredBooks = STATIC_BOOKS, detailBook = null;
+let cart = [], wishlist = [];
+
+// ──────────────────────────────────────────────────────────────
+// SHOP
+// ──────────────────────────────────────────────────────────────
+async function loadShop() {
+  const serverBooks = await api("/books");
+  if (serverBooks && serverBooks.length) { allBooks = serverBooks; }
+  
+  const cats = await api("/categories");
+  const catList = (cats && cats.length) ? cats.map(c => c.name) : STATIC_CATS;
+
+  // Category pills
+  const pillsEl = document.getElementById("cat-pills");
+  pillsEl.innerHTML = `<div class="cat-pill active" onclick="filterCat('')">All</div>` +
+    catList.map(c => `<div class="cat-pill" onclick="filterCat('${c}')">${c}</div>`).join("");
+
+  const sel = document.getElementById("sh-cat");
+  sel.innerHTML = '<option value="">All Categories</option>' + catList.map(c => `<option value="${c}">${c}</option>`).join("");
+
+  await renderShop();
+  document.getElementById("sh-search").oninput = renderShop;
+  document.getElementById("sh-cat").onchange = function() { filterCat(this.value); };
+  refreshCounts();
+}
+
+function filterCat(cat) {
+  document.querySelectorAll('.cat-pill').forEach(p => {
+    p.classList.toggle('active', p.textContent === (cat || 'All'));
+  });
+  document.getElementById('sh-cat').value = cat;
+  renderShop();
+}
+
+async function renderShop() {
+  const s = document.getElementById("sh-search").value.toLowerCase();
+  const c = document.getElementById("sh-cat").value;
+  
+  const serverBooks = await api(`/books?search=${encodeURIComponent(s)}&category=${encodeURIComponent(c)}`);
+  let books = serverBooks && serverBooks.length ? serverBooks : allBooks;
+  
+  if (!serverBooks) {
+    books = allBooks.filter(b => {
+      const matchS = !s || b.title.toLowerCase().includes(s) || (b.author||"").toLowerCase().includes(s);
+      const matchC = !c || b.category === c;
+      return matchS && matchC;
+    });
+  }
+
+  const grid = document.getElementById("book-grid");
+  if (!books.length) { grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="empty-ico">📭</div>No books found</div>`; return; }
+  grid.innerHTML = books.map(b => `
+    <div class="book-card" onclick="openDetail(${b.id})">
+      <div class="book-cover" style="background:${b.cover_color||'#888'}">
+        ${b.cover_image ? `<img src="${b.cover_image}" alt="${b.title}" onerror="this.style.display='none'">` : `<div class="book-cover-fallback"><span style="font-family:'Playfair Display',serif;font-size:64px;font-weight:900;color:rgba(255,255,255,.5)">${b.title[0]}</span></div>`}
+        <div class="book-cover-overlay"></div>
+        ${b.stock > 0 && b.stock < 5 ? '<div class="book-badge">Low Stock</div>' : ''}
+      </div>
+      <div class="book-info">
+        <div class="book-title">${b.title}</div>
+        <div class="book-author">${b.author || "Unknown Author"}</div>
+        <div class="book-footer">
+          <div class="book-price">₹${parseFloat(b.price).toLocaleString("en-IN")}</div>
+          <div class="book-actions">
+            <div class="icon-btn" title="Wishlist" onclick="event.stopPropagation();addWish(${b.id})">❤️</div>
+            <div class="icon-btn" title="Add to Cart" onclick="event.stopPropagation();addCart(${b.id})"${b.stock < 1 ? " style='opacity:.4;pointer-events:none;'" : ""}>🛒</div>
+          </div>
+        </div>
+        ${b.stock < 1 ? '<div class="out-of-stock">Out of stock</div>' : ''}
+      </div>
+    </div>`).join("");
+}
+
+function getBookById(id) { return allBooks.find(b => b.id == id) || STATIC_BOOKS.find(b => b.id == id); }
+
+async function openDetail(id) {
+  const b = getBookById(id) || await api("/books/" + id);
+  if (!b) return;
+  detailBook = b;
+  document.getElementById("det-title").textContent = b.title;
+  const cover = document.getElementById("det-cover");
+  cover.style.background = b.cover_color || '#888';
+  cover.innerHTML = b.cover_image
+    ? `<img src="${b.cover_image}" alt="${b.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`
+    : `<div class="detail-cover-fb">${b.title[0]}</div>`;
+  document.getElementById("det-desc").textContent = b.description || "No description available.";
+  document.getElementById("det-meta").innerHTML = `
+    <div class="detail-meta-item"><label>Author</label><span>${b.author||"—"}</span></div>
+    <div class="detail-meta-item"><label>Category</label><span>${b.category||"—"}</span></div>
+    <div class="detail-meta-item"><label>Price</label><span style="background:linear-gradient(135deg,#7c3aed,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Playfair Display',serif;font-size:22px;font-weight:700">₹${parseFloat(b.price).toLocaleString("en-IN")}</span></div>
+    <div class="detail-meta-item"><label>Stock</label><span>${b.stock > 0 ? b.stock + " copies" : "<span style='color:#f43f5e;font-weight:800'>Out of stock</span>"}</span></div>
+    <div class="detail-meta-item"><label>Publisher</label><span>${b.publisher||"—"}</span></div>
+    <div class="detail-meta-item"><label>Year</label><span>${b.published_year||"—"}</span></div>`;
+  document.getElementById("det-cart-btn").disabled = b.stock < 1;
+  openM("m-detail");
+}
+function wishFromDetail() { if (detailBook) addWish(detailBook.id); }
+function cartFromDetail() { if (detailBook) addCart(detailBook.id); }
+
+// ──────────────────────────────────────────────────────────────
+// CART (Local + Server)
+// ──────────────────────────────────────────────────────────────
+function getLocalCart() { try { return JSON.parse(localStorage.getItem(`cart_${ME.id}`) || '[]'); } catch(e) { return []; } }
+function saveLocalCart(c) { localStorage.setItem(`cart_${ME.id}`, JSON.stringify(c)); }
+
+async function addCart(bookId) {
+  const r = await api("/cart", { method:"POST", body:JSON.stringify({user_id:ME.id, book_id:bookId, quantity:1}) });
+  if (!r) {
+    // Fallback to local cart
+    const c = getLocalCart(); const idx = c.findIndex(x => x.book_id == bookId);
+    if (idx >= 0) c[idx].quantity++; else { const b = getBookById(bookId); if(b) c.push({book_id:bookId,quantity:1,...b}); }
+    saveLocalCart(c);
+  }
+  toast("Added to cart! 🛒"); refreshCounts();
+}
+
+async function loadCart() {
+  const serverItems = await api("/cart/" + ME.id);
+  let items = serverItems;
+  if (!items) {
+    items = getLocalCart().map(it => ({ ...it, title: it.title, author: it.author, cover_image: it.cover_image, cover_color: it.cover_color, price: it.price }));
+  }
+  const cont = document.getElementById("cart-items"), totalRow = document.getElementById("cart-total-row");
+  if (!items || !items.length) {
+    cont.innerHTML = `<div class="empty"><div class="empty-ico">🛒</div>Your cart is empty<br><br><button class="btn btn-primary" onclick="goSec('shop')">Browse Books</button></div>`;
+    totalRow.style.display = "none"; return;
+  }
+  let total = 0;
+  cont.innerHTML = items.map(it => {
+    const sub = it.quantity * parseFloat(it.price); total += sub;
+    return `<div class="cart-row">
+      <div class="cart-cover" style="background:${it.cover_color||'#888'}">
+        ${it.cover_image ? `<img src="${it.cover_image}" alt="${it.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">` : `<div class="cart-cover-fb">📖</div>`}
+      </div>
+      <div class="cart-info">
+        <div class="cart-title">${it.title}</div>
+        <div class="cart-author">${it.author||"—"}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;font-weight:700">₹${parseFloat(it.price).toLocaleString("en-IN")} each</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="updateCartQty(${it.book_id},${it.quantity-1})">−</button>
+        <span class="qty-num">${it.quantity}</span>
+        <button class="qty-btn" onclick="updateCartQty(${it.book_id},${it.quantity+1})">+</button>
+      </div>
+      <div class="cart-price">₹${sub.toLocaleString("en-IN")}</div>
+      <button class="btn btn-danger btn-sm" onclick="removeCart(${it.book_id})">🗑</button>
+    </div>`;
+  }).join("");
+  document.getElementById("cart-grand").textContent = total.toLocaleString("en-IN");
+  totalRow.style.display = "flex";
+}
+
+async function updateCartQty(bookId, qty) {
+  if (qty < 1) { return removeCart(bookId); }
+  const r = await api(`/cart/${ME.id}/${bookId}`, { method:"PUT", body:JSON.stringify({quantity:qty}) });
+  if (!r) { const c = getLocalCart(); const idx = c.findIndex(x => x.book_id == bookId); if(idx>=0){c[idx].quantity=qty;saveLocalCart(c);} }
+  loadCart(); refreshCounts();
+}
+async function removeCart(bookId) {
+  await api(`/cart/${ME.id}/${bookId}`, { method:"DELETE" });
+  const c = getLocalCart(); saveLocalCart(c.filter(x => x.book_id != bookId));
+  toast("Removed from cart"); loadCart(); refreshCounts();
+}
+async function clearCart() {
+  if (!confirm("Clear your entire cart?")) return;
+  await api(`/cart/${ME.id}/clear`, { method:"DELETE" });
+  saveLocalCart([]);
+  toast("Cart cleared"); loadCart(); refreshCounts();
+}
+
+async function addWish(bookId) {
+  const r = await api("/wishlist", { method:"POST", body:JSON.stringify({user_id:ME.id, book_id:bookId}) });
+  if (!r) {
+    const w = JSON.parse(localStorage.getItem(`wish_${ME.id}`) || '[]');
+    if (!w.find(x => x.book_id == bookId)) { const b = getBookById(bookId); if(b) w.push({book_id:bookId,...b}); localStorage.setItem(`wish_${ME.id}`, JSON.stringify(w)); }
+  }
+  toast("Added to wishlist! ❤️"); refreshCounts();
+}
+
+async function loadWishlist() {
+  const serverItems = await api("/wishlist/" + ME.id);
+  const items = serverItems || JSON.parse(localStorage.getItem(`wish_${ME.id}`) || '[]');
+  const grid = document.getElementById("wish-grid");
+  if (!items || !items.length) { grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="empty-ico">❤️</div>Your wishlist is empty</div>`; return; }
+  grid.innerHTML = items.map(it => `
+    <div class="book-card">
+      <div class="book-cover" style="background:${it.cover_color||'#888'}">
+        ${it.cover_image ? `<img src="${it.cover_image}" alt="${it.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">` : `<div class="book-cover-fallback"><span style="font-family:'Playfair Display',serif;font-size:52px;color:rgba(255,255,255,.5)">${it.title[0]}</span></div>`}
+        <div class="book-cover-overlay"></div>
+      </div>
+      <div class="book-info">
+        <div class="book-title">${it.title}</div>
+        <div class="book-author">${it.author||"—"}</div>
+        <div class="book-footer"><div class="book-price">₹${parseFloat(it.price).toLocaleString("en-IN")}</div></div>
+        <div style="display:flex;gap:6px;margin-top:10px">
+          <button class="btn btn-primary btn-sm" onclick="moveToCart(${it.book_id})"${it.stock<1?" disabled":""}>🛒 Add</button>
+          <button class="btn btn-danger btn-sm" onclick="removeWish(${it.book_id})">🗑</button>
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+async function moveToCart(bookId) { await addCart(bookId); await api(`/wishlist/${ME.id}/${bookId}`,{method:"DELETE"}); loadWishlist(); refreshCounts(); }
+async function removeWish(bookId) { await api(`/wishlist/${ME.id}/${bookId}`,{method:"DELETE"}); const w=JSON.parse(localStorage.getItem(`wish_${ME.id}`)||'[]'); localStorage.setItem(`wish_${ME.id}`,JSON.stringify(w.filter(x=>x.book_id!=bookId))); toast("Removed"); loadWishlist(); refreshCounts(); }
+
+async function openCheckout() {
+  const serverItems = await api("/cart/" + ME.id);
+  const items = serverItems || getLocalCart();
+  if (!items || !items.length) { toast("Cart is empty", "err"); return; }
+  let total = 0;
+  const summary = items.map(it => { const s = it.quantity*parseFloat(it.price); total += s; return `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;font-weight:700"><span>${it.title} ×${it.quantity}</span><span>₹${s.toLocaleString("en-IN")}</span></div>`; }).join("");
+  document.getElementById("checkout-summary").innerHTML = summary;
+  document.getElementById("checkout-total").textContent = total.toLocaleString("en-IN");
+  document.getElementById("ck-address").value = ME.address || "";
+  openM("m-checkout");
+}
+
+async function placeOrder() {
+  const address = document.getElementById("ck-address").value.trim();
+  const payMethod = document.getElementById("ck-payment").value;
+  if (!address) { toast("Please enter delivery address", "err"); return; }
+  const serverItems = await api("/cart/" + ME.id);
+  const items = serverItems || getLocalCart();
+  if (!items || !items.length) { toast("Cart is empty", "err"); return; }
+  const orderItems = items.map(it => ({ book_id:it.book_id, quantity:it.quantity, unit_price:parseFloat(it.price) }));
+  const r = await api("/orders", { method:"POST", body:JSON.stringify({user_id:ME.id, items:orderItems, payment_method:payMethod, address}) });
+  if (r && r.id) { toast("Order placed! 🎉"); closeM("m-checkout"); saveLocalCart([]); refreshCounts(); goSec("orders"); loadNotifs(); }
+  else { toast("Order would be placed here! (Backend required)", "ok"); closeM("m-checkout"); saveLocalCart([]); refreshCounts(); }
+}
+
+async function loadOrders() {
+  const orders = await api("/orders/user/" + ME.id);
+  document.getElementById("ord-table").innerHTML = (orders||[]).map(o => `
+    <tr>
+      <td><strong>#${o.id}</strong></td>
+      <td>${o.item_count} book(s)</td>
+      <td style="font-weight:800">₹${parseFloat(o.total_amount).toLocaleString("en-IN")}</td>
+      <td style="font-size:12px;text-transform:uppercase;font-weight:700">${o.payment_method||"—"}</td>
+      <td><span class="badge badge-${o.status}">${o.status}</span></td>
+      <td style="font-size:12px;color:var(--muted);font-weight:600">${new Date(o.order_date).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</td>
+      <td><button class="btn btn-sage btn-sm" onclick="viewBill(${o.id})">🧾 Bill</button></td>
+    </tr>`).join("") || `<tr><td colspan="7"><div class="empty"><div class="empty-ico">📦</div>No orders yet</div></td></tr>`;
+}
+
+let currentBillOrder = null;
+async function viewBill(orderId) {
+  const order = await api("/orders/" + orderId);
+  if (!order || !order.id) return;
+  currentBillOrder = order;
+  const date = new Date(order.order_date).toLocaleString("en-IN", {day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  let lines = [];
+  lines.push("╔══════════════════════════════════════════╗");
+  lines.push("║          📚  BOOKSHELF  STORE            ║");
+  lines.push("║        Your Trusted Book Partner         ║");
+  lines.push("╚══════════════════════════════════════════╝");
+  lines.push("");lines.push("           INVOICE / BILL OF PURCHASE");
+  lines.push("──────────────────────────────────────────────");
+  lines.push(`  Order No   : #${order.id}`);lines.push(`  Date       : ${date}`);
+  lines.push(`  Customer   : ${order.customer_name||ME.name||"—"}`);
+  lines.push(`  Payment    : ${(order.payment_method||"").toUpperCase()}`);
+  lines.push(`  Status     : ${order.status?.toUpperCase()}`);
+  lines.push("──────────────────────────────────────────────");
+  lines.push("  " + padE("ITEM",28) + padS("QTY",4) + padS("RATE",10) + padS("TOTAL",10));
+  lines.push("──────────────────────────────────────────────");
+  let grandTotal = 0;
+  (order.items||[]).forEach(it => {
+    const sub = it.quantity * parseFloat(it.unit_price); grandTotal += sub;
+    const t = it.title.length > 26 ? it.title.substring(0,24)+".." : it.title;
+    lines.push("  " + padE(t,28) + padS(it.quantity,4) + padS("₹"+parseFloat(it.unit_price).toFixed(2),10) + padS("₹"+sub.toFixed(2),10));
+  });
+  lines.push("──────────────────────────────────────────────");
+  lines.push(`  GRAND TOTAL : ₹${parseFloat(order.total_amount).toFixed(2)}`);
+  lines.push("");lines.push("  ✦ Thank you for shopping at BookShelf! ✦");
+  document.getElementById("bill-content").textContent = lines.join("\n");
+  openM("m-bill");
+}
+function padE(s,n){s=String(s);return s+(s.length<n?" ".repeat(n-s.length):"");}
+function padS(s,n){s=String(s);return(s.length<n?" ".repeat(n-s.length):"")+s;}
+
+function downloadBillPDF() {
+  if (!currentBillOrder) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"mm", format:"a4" });
+  const o = currentBillOrder;
+  const date = new Date(o.order_date).toLocaleString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+  doc.setFillColor(124,58,237); doc.rect(0,0,210,40,"F");
+  doc.setTextColor(255,255,255); doc.setFontSize(26); doc.setFont("helvetica","bold");
+  doc.text("BookShelf",105,18,{align:"center"});
+  doc.setFontSize(10); doc.setFont("helvetica","normal");
+  doc.text("Your Trusted Book Partner",105,27,{align:"center"});
+  doc.setFontSize(9);doc.text("INVOICE",105,35,{align:"center"});
+  doc.setFillColor(245,240,255); doc.roundedRect(14,46,182,44,3,3,"F");
+  doc.setTextColor(30,10,60); doc.setFontSize(9); doc.setFont("helvetica","bold");
+  doc.text("ORDER DETAILS",20,55);
+  doc.setFont("helvetica","normal"); doc.setFontSize(9);
+  [`Order #${o.id}`,`Date: ${date}`,`Customer: ${o.customer_name||"—"}`,`Payment: ${(o.payment_method||"").toUpperCase()}`].forEach((r,i) => doc.text(r,20,62+i*7));
+  let y = 98;
+  doc.setFillColor(124,58,237); doc.rect(14,y,182,8,"F");
+  doc.setTextColor(255,255,255); doc.setFontSize(9); doc.setFont("helvetica","bold");
+  doc.text("ITEM",18,y+5.5); doc.text("QTY",130,y+5.5,{align:"right"}); doc.text("RATE",158,y+5.5,{align:"right"}); doc.text("TOTAL",192,y+5.5,{align:"right"});
+  y += 10; let grandTotal = 0;
+  (o.items||[]).forEach((it,i) => {
+    const sub = it.quantity * parseFloat(it.unit_price); grandTotal += sub;
+    doc.setFillColor(i%2===0?255:248,i%2===0?255:244,i%2===0?255:255); doc.rect(14,y-4,182,8,"F");
+    doc.setTextColor(30,10,60); doc.setFont("helvetica","normal"); doc.setFontSize(9);
+    const title = it.title.length>45 ? it.title.substring(0,43)+".." : it.title;
+    doc.text(title,18,y+0.5); doc.text(String(it.quantity),130,y+0.5,{align:"right"}); doc.text("Rs."+parseFloat(it.unit_price).toFixed(2),158,y+0.5,{align:"right"}); doc.text("Rs."+sub.toFixed(2),192,y+0.5,{align:"right"});
+    y += 8;
+  });
+  doc.setFillColor(124,58,237); doc.rect(14,y,182,10,"F");
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(11);
+  doc.text("GRAND TOTAL",18,y+7); doc.text("Rs."+parseFloat(o.total_amount).toFixed(2),192,y+7,{align:"right"});
+  y += 18;
+  doc.setTextColor(124,58,237); doc.setFont("helvetica","italic"); doc.setFontSize(10);
+  doc.text("Thank you for shopping at BookShelf!  Happy Reading!",105,y,{align:"center"});
+  doc.save(`BookShelf_Invoice_Order_${o.id}.pdf`);
+  toast("PDF downloaded! 📄");
+}
+
+async function loadNotifs() {
+  const items = await api("/notifications/" + ME.id);
+  const list = document.getElementById("notif-list");
+  if (!items || !items.length) { list.innerHTML = `<div class="empty"><div class="empty-ico">🔔</div>No notifications</div>`; return; }
+  list.innerHTML = items.map(n => `
+    <div class="notif-item ${n.is_read?'':'unread'}" onclick="markRead(${n.id},this)">
+      <div class="notif-dot"></div>
+      <div style="flex:1">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-msg">${n.message}</div>
+        <div class="notif-time">${new Date(n.created_at).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}</div>
+      </div>
+    </div>`).join("");
+  updateNotifBadge(items.filter(n=>!n.is_read).length);
+}
+async function markRead(id, el) { await api("/notifications/"+id+"/read",{method:"PUT"}); el.classList.remove("unread"); refreshCounts(); }
+async function markAllRead() { await api(`/notifications/user/${ME.id}/readall`,{method:"PUT"}); toast("All read"); loadNotifs(); updateNotifBadge(0); }
+
+async function refreshCounts() {
+  const serverCart = await api("/cart/"+ME.id);
+  const localCart = getLocalCart();
+  const cartItems = serverCart || localCart;
+  const cartN = (cartItems||[]).reduce((s,i) => s+(i.quantity||1), 0);
+  document.getElementById("cart-count").textContent = cartN;
+  document.getElementById("cart-count-top").textContent = cartN;
+  const serverWish = await api("/wishlist/"+ME.id);
+  const localWish = JSON.parse(localStorage.getItem(`wish_${ME.id}`)||'[]');
+  document.getElementById("wish-count").textContent = (serverWish||localWish||[]).length;
+  const notifs = await api("/notifications/"+ME.id);
+  updateNotifBadge((notifs||[]).filter(n=>!n.is_read).length);
+}
+function updateNotifBadge(n) { document.getElementById("notif-count").textContent = n; }
+
+loadShop(); refreshCounts();
+</script>
+</body>
+</html>
